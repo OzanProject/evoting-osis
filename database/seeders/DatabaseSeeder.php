@@ -75,7 +75,7 @@ class DatabaseSeeder extends Seeder
                 'start_at' => now()->startOfDay()->addHours(7),
                 'end_at' => now()->startOfDay()->addHours(15),
                 'status' => ElectionStatus::Active,
-                'committee_chair_name' => 'Raka Pratama Putra',
+                'committee_chair_name' => null,
             ],
         );
 

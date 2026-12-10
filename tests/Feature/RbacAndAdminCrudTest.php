@@ -329,4 +329,34 @@ class RbacAndAdminCrudTest extends TestCase
             'name' => 'Ahmad Rizky Pratama',
         ]);
     }
+
+    public function test_updating_committee_chair_in_school_settings_syncs_to_elections_for_berita_acara(): void
+    {
+        $admin = User::factory()->admin()->create();
+        SchoolSetting::factory()->create([
+            'committee_chair_name' => 'Raka Pratama Putra',
+        ]);
+        $election = Election::factory()->create([
+            'committee_chair_name' => 'Raka Pratama Putra',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.school-settings.update'), [
+                'name' => 'SMP Negeri 4 Kadupandak',
+                'level_preset' => SchoolLevel::Smp->value,
+                'principal_name' => 'Kepala Sekolah',
+                'advisor_name' => 'Pembina OSIS',
+                'committee_chair_name' => 'Fauzan Ramadhan',
+                'sync_committee_chair' => 1,
+            ])
+            ->assertRedirect(route('admin.school-settings.edit'));
+
+        $this->assertSame('Fauzan Ramadhan', SchoolSetting::current()?->committee_chair_name);
+        $this->assertNull($election->fresh()->committee_chair_name);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reports.index'))
+            ->assertOk()
+            ->assertSee('Fauzan Ramadhan');
+    }
 }

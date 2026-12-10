@@ -7,6 +7,10 @@
 @stop
 
 @section('content')
+    @php
+        /** @var \App\Models\SchoolSetting|null $school */
+        $defaultCommitteeChair = $school instanceof \App\Models\SchoolSetting ? $school->committee_chair_name : null;
+    @endphp
     @include('admin.partials.alerts')
 
     @if ($school === null)
@@ -41,6 +45,7 @@
                                 <div class="fw-semibold">{{ $election->title }}</div>
                                 <small class="text-muted">
                                     {{ $election->start_at->format('d M Y H:i') }} s.d. {{ $election->end_at->format('d M Y H:i') }}
+                                    &bull; Ketua Panitia: <strong>{{ $election->committee_chair_name ?: ($defaultCommitteeChair ?: '-') }}</strong>
                                 </small>
                             </td>
                             <td class="text-center">

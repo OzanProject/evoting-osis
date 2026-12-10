@@ -129,10 +129,16 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="committee_chair_name" class="form-label fw-semibold">Nama Ketua Panitia Pemilihan (Default)</label>
+                        <label for="committee_chair_name" class="form-label fw-semibold">Nama Ketua Panitia Pemilihan</label>
                         <input type="text" name="committee_chair_name" id="committee_chair_name" class="form-control @error('committee_chair_name') is-invalid @enderror"
-                               value="{{ old('committee_chair_name', $setting->committee_chair_name) }}" placeholder="Dapat juga disesuaikan per periode">
+                               value="{{ old('committee_chair_name', $setting->committee_chair_name) }}" placeholder="Nama Ketua Panitia untuk Berita Acara">
                         @error('committee_chair_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" value="1" id="sync_committee_chair" name="sync_committee_chair" checked>
+                            <label class="form-check-label small text-muted" for="sync_committee_chair">
+                                Terapkan nama Ketua Panitia ini ke seluruh periode pemilihan (Berita Acara)
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>

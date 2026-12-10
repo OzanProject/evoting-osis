@@ -55,6 +55,7 @@ class SchoolSettingRequest extends FormRequest
             'advisor_name' => ['required', 'string', 'max:255'],
             'advisor_nip' => ['nullable', 'string', 'max:50'],
             'committee_chair_name' => ['nullable', 'string', 'max:255'],
+            'sync_committee_chair' => ['nullable', 'boolean'],
         ];
     }
 
