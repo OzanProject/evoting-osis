@@ -13,6 +13,16 @@ class CandidateRequest extends FormRequest
         return $this->user()?->isAdmin() ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $viceName = trim((string) $this->input('vice_name', ''));
+
+        $this->merge([
+            'chairman_name' => trim((string) $this->input('chairman_name', '')),
+            'vice_name' => $viceName !== '' ? $viceName : null,
+        ]);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -34,7 +44,7 @@ class CandidateRequest extends FormRequest
                     ->ignore($candidate?->id),
             ],
             'chairman_name' => ['required', 'string', 'max:255'],
-            'vice_name' => ['required', 'string', 'max:255'],
+            'vice_name' => ['nullable', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'vision' => ['required', 'string', 'max:3000'],
             'mission' => ['required', 'string', 'max:5000'],
@@ -47,7 +57,7 @@ class CandidateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'number.unique' => 'Nomor urut paslon sudah digunakan pada periode pemilihan ini.',
+            'number.unique' => 'Nomor urut kandidat sudah digunakan pada periode pemilihan ini.',
             'photo.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
             'photo.max' => 'Ukuran foto maksimal 2 MB (2048 KB).',
         ];

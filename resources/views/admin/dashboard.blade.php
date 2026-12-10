@@ -125,7 +125,7 @@
                                         <thead class="table-light">
                                             <tr>
                                                 <th class="text-center" style="width: 60px;">No</th>
-                                                <th>Pasangan Calon</th>
+                                                <th>Kandidat / Pasangan Calon</th>
                                                 <th class="text-end" style="width: 110px;">Suara</th>
                                                 <th class="text-end" style="width: 100px;">Persentase</th>
                                             </tr>
@@ -134,7 +134,7 @@
                                             @forelse ($stats['candidates'] as $cand)
                                                 <tr>
                                                     <td class="text-center fw-bold">{{ $cand['number'] }}</td>
-                                                    <td>{{ $cand['chairman_name'] }} &amp; {{ $cand['vice_name'] }}</td>
+                                                    <td>{{ $cand['display_name'] ?? $cand['chairman_name'] }}</td>
                                                     <td class="text-end fw-semibold">{{ number_format($cand['votes']) }}</td>
                                                     <td class="text-end fw-bold text-primary">{{ $cand['percentage'] }}%</td>
                                                 </tr>
@@ -223,7 +223,7 @@
                         return;
                     }
 
-                    const labels = candidates.map(c => 'Paslon ' + c.number + ' (' + c.chairman_name.split(' ')[0] + ')');
+                    const labels = candidates.map(c => (c.short_label || ('Calon #' + c.number)) + ' (' + c.chairman_name.split(' ')[0] + ')');
                     const data = candidates.map(c => c.votes);
                     const colors = candidates.map((_, idx) => palette[idx % palette.length]);
 
@@ -316,7 +316,7 @@
                                 tbody.innerHTML = s.candidates.map(c => `
                                     <tr>
                                         <td class="text-center fw-bold">${c.number}</td>
-                                        <td>${escapeHtml(c.chairman_name)} &amp; ${escapeHtml(c.vice_name)}</td>
+                                        <td>${escapeHtml(c.display_name || c.chairman_name)}</td>
                                         <td class="text-end fw-semibold">${c.votes.toLocaleString('id-ID')}</td>
                                         <td class="text-end fw-bold text-primary">${c.percentage}%</td>
                                     </tr>

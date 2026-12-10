@@ -26,4 +26,11 @@ class CandidateFactory extends Factory
             'mission' => "1. Meningkatkan prestasi akademik dan non-akademik siswa.\n2. Menumbuhkan budaya disiplin, ramah, dan peduli lingkungan.\n3. Mengoptimalkan kegiatan ekstrakurikuler sekolah.",
         ];
     }
+
+    public function singleCandidate(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'vice_name' => null,
+        ]);
+    }
 }

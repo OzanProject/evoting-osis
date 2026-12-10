@@ -53,7 +53,11 @@
                     </div>
                     <div class="card-body">
                         <h5 class="card-title fw-bold mb-1">{{ $candidate->chairman_name }}</h5>
-                        <p class="text-muted small mb-2">Wakil: {{ $candidate->vice_name }}</p>
+                        @if ($candidate->hasVice())
+                            <p class="text-muted small mb-2">Wakil: {{ $candidate->vice_name }}</p>
+                        @else
+                            <p class="mb-2"><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Calon Ketua (Tunggal)</span></p>
+                        @endif
                         <p class="small mb-0"><strong>Visi:</strong> {{ Str::limit($candidate->vision, 110) }}</p>
                     </div>
                     <div class="card-footer bg-white d-flex justify-content-between">

@@ -49,6 +49,32 @@ class Candidate extends Model
         return $this->hasMany(Vote::class);
     }
 
+    public function hasVice(): bool
+    {
+        return is_string($this->vice_name) && trim($this->vice_name) !== '';
+    }
+
+    public function displayName(): string
+    {
+        if ($this->hasVice()) {
+            return "{$this->chairman_name} & {$this->vice_name}";
+        }
+
+        return $this->chairman_name;
+    }
+
+    public function roleBadgeLabel(): string
+    {
+        return $this->hasVice() ? 'PASLON' : 'CALON';
+    }
+
+    public function numberedLabel(): string
+    {
+        return $this->hasVice()
+            ? "Paslon Nomor {$this->number}"
+            : "Calon Nomor {$this->number}";
+    }
+
     /**
      * @return list<string>
      */

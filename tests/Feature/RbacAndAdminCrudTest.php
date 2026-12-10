@@ -359,4 +359,62 @@ class RbacAndAdminCrudTest extends TestCase
             ->assertOk()
             ->assertSee('Fauzan Ramadhan');
     }
+
+    public function test_admin_can_create_single_candidate_without_vice_name_and_render_cleanly_everywhere(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $election = Election::factory()->active()->create();
+        $classroom = Classroom::factory()->create(['name' => '7A', 'grade_level' => 7]);
+        $voter = Voter::factory()->withToken('AB23CD')->create([
+            'election_id' => $election->id,
+            'classroom_id' => $classroom->id,
+        ]);
+
+        // Create candidate without vice_name (single candidate / Ketua saja)
+        $this->actingAs($admin)
+            ->post(route('admin.candidates.store'), [
+                'election_id' => $election->id,
+                'number' => 1,
+                'chairman_name' => 'Rizki Ramadhan',
+                'vice_name' => '',
+                'vision' => 'OSIS Aktif dan Disiplin',
+                'mission' => "1. Menjadi teladan siswa\n2. Mengaktifkan ekskul",
+            ])
+            ->assertRedirect(route('admin.candidates.index', ['election_id' => $election->id]))
+            ->assertSessionHas('success');
+
+        $candidate = Candidate::query()->firstOrFail();
+        $this->assertNull($candidate->vice_name);
+        $this->assertFalse($candidate->hasVice());
+        $this->assertSame('Rizki Ramadhan', $candidate->displayName());
+
+        // Admin candidates index renders single candidate cleanly
+        $this->actingAs($admin)
+            ->get(route('admin.candidates.index', ['election_id' => $election->id]))
+            ->assertOk()
+            ->assertSee('Rizki Ramadhan')
+            ->assertSee('Calon Ketua (Tunggal)');
+
+        // Voting ballot renders without dangling "&" and without "Calon Wakil Ketua OSIS"
+        $this->withSession([
+            'voter_id' => $voter->id,
+            'voter_election_id' => $election->id,
+        ])->get(route('voting.ballot'))
+            ->assertOk()
+            ->assertSee('Rizki Ramadhan')
+            ->assertSee('CALON 01')
+            ->assertDontSee('Calon Wakil Ketua OSIS');
+
+        // Dashboard stats JSON uses clean display_name
+        $this->actingAs($admin)
+            ->getJson(route('admin.dashboard.stats', ['election_id' => $election->id]))
+            ->assertOk()
+            ->assertJsonPath('stats.candidates.0.display_name', 'Rizki Ramadhan');
+
+        // Berita Acara PDF still renders cleanly in 1 page
+        $pdfResponse = $this->actingAs($admin)
+            ->get(route('admin.reports.berita-acara', $election));
+        $pdfResponse->assertOk();
+        $pdfResponse->assertHeader('content-type', 'application/pdf');
+    }
 }

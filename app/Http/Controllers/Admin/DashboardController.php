@@ -121,8 +121,9 @@ class DashboardController extends Controller
                         return [
                             'id' => $candidate->id,
                             'number' => $candidate->number,
-                            'label' => "Paslon {$candidate->number}: {$candidate->chairman_name} & {$candidate->vice_name}",
-                            'short_label' => "Paslon #{$candidate->number}",
+                            'label' => "{$candidate->numberedLabel()}: {$candidate->displayName()}",
+                            'short_label' => ($candidate->hasVice() ? 'Paslon' : 'Calon')." #{$candidate->number}",
+                            'display_name' => $candidate->displayName(),
                             'chairman_name' => $candidate->chairman_name,
                             'vice_name' => $candidate->vice_name,
                             'votes' => $votes,

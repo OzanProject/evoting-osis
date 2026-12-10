@@ -45,23 +45,28 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="chairman_name" class="form-label fw-semibold">Nama Calon Ketua OSIS <span class="text-danger">*</span></label>
+                        <label for="chairman_name" class="form-label fw-semibold">Nama Calon Ketua / Kandidat Utama <span class="text-danger">*</span></label>
                         <input type="text" name="chairman_name" id="chairman_name"
                                class="form-control @error('chairman_name') is-invalid @enderror"
-                               value="{{ old('chairman_name', $candidate->chairman_name) }}" required>
+                               value="{{ old('chairman_name', $candidate->chairman_name) }}" required
+                               placeholder="Nama lengkap calon ketua OSIS">
                         @error('chairman_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="col-md-6">
-                        <label for="vice_name" class="form-label fw-semibold">Nama Calon Wakil Ketua OSIS <span class="text-danger">*</span></label>
+                        <label for="vice_name" class="form-label fw-semibold">
+                            Nama Calon Wakil Ketua <span class="badge bg-light text-secondary border ms-1">Opsional</span>
+                        </label>
                         <input type="text" name="vice_name" id="vice_name"
                                class="form-control @error('vice_name') is-invalid @enderror"
-                               value="{{ old('vice_name', $candidate->vice_name) }}" required>
+                               value="{{ old('vice_name', $candidate->vice_name) }}"
+                               placeholder="Kosongkan jika pemilihan Ketua saja (tanpa wakil)">
+                        <div class="form-text">Isi untuk format <strong>Pasangan Calon (Ketua &amp; Wakil)</strong>, atau kosongkan untuk <strong>Calon Tunggal (Ketua Saja)</strong>.</div>
                         @error('vice_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="col-md-6">
-                        <label for="photo" class="form-label fw-semibold">Foto Resmi Paslon (JPG/JPEG/PNG/WEBP, Maks 2MB)</label>
+                        <label for="photo" class="form-label fw-semibold">Foto Resmi Kandidat (JPG/JPEG/PNG/WEBP, Maks 2MB)</label>
                         <input type="file" name="photo" id="photo"
                                class="form-control @error('photo') is-invalid @enderror"
                                accept=".jpg,.jpeg,.png,.webp">

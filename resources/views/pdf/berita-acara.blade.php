@@ -243,6 +243,7 @@
         }
         $committeeChair = $election->committee_chair_name ?: ($school?->committee_chair_name ?: '....................................');
         $winnerCandidateId = $winner['candidate']->id ?? null;
+        $hasAnyVice = $results->contains(fn ($item) => $item['candidate']->hasVice());
     @endphp
 
     <div class="letterhead">
@@ -254,7 +255,7 @@
                     </td>
                 @endif
                 <td class="kop-text">
-                    <div class="kop-sub">PANITIA PEMILIHAN KETUA &amp; WAKIL KETUA OSIS</div>
+                    <div class="kop-sub">PANITIA PEMILIHAN {{ $hasAnyVice ? 'KETUA & WAKIL KETUA OSIS' : 'KETUA OSIS' }}</div>
                     <div class="kop-instansi">{{ $school?->name ?? 'E-VOTING OSIS SEKOLAH' }}</div>
                     @if ($school?->address)
                         <div class="kop-address">{{ $school->address }}</div>
@@ -307,12 +308,12 @@
         </tr>
     </table>
 
-    <div class="section-heading">B. Rekapitulasi Perolehan Suara Pasangan Calon</div>
+    <div class="section-heading">B. Rekapitulasi Perolehan Suara {{ $hasAnyVice ? 'Pasangan Calon' : 'Kandidat' }}</div>
     <table class="data-table">
         <thead>
             <tr>
                 <th class="text-center" style="width: 56px;">No. Urut</th>
-                <th>Calon Ketua &amp; Wakil Ketua OSIS</th>
+                <th>{{ $hasAnyVice ? 'Calon Ketua & Wakil Ketua OSIS' : 'Nama Calon Ketua OSIS' }}</th>
                 <th class="text-right" style="width: 105px;">Perolehan Suara</th>
                 <th class="text-right" style="width: 85px;">Persentase</th>
             </tr>
@@ -325,14 +326,14 @@
                 <tr class="{{ $isWinner ? 'winner-row' : ($loop->even ? 'zebra' : '') }}">
                     <td class="text-center"><strong>{{ $item['candidate']->number }}</strong></td>
                     <td>
-                        <strong>{{ $item['candidate']->chairman_name }}</strong> &amp; {{ $item['candidate']->vice_name }}
+                        <strong>{{ $item['candidate']->chairman_name }}</strong>@if ($item['candidate']->hasVice()) &amp; {{ $item['candidate']->vice_name }}@endif
                     </td>
                     <td class="text-right">{{ number_format($item['votes']) }} suara</td>
                     <td class="text-right"><strong>{{ number_format($item['percentage'], 2) }}%</strong></td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="4" class="text-center">Tidak ada data pasangan calon.</td>
+                    <td colspan="4" class="text-center">Tidak ada data kandidat.</td>
                 </tr>
             @endforelse
             <tr class="total-row">
@@ -345,9 +346,9 @@
 
     @if ($winner !== null)
         <div class="winner-box">
-            <div class="winner-title">Penetapan Pasangan Calon Peraih Suara Terbanyak</div>
+            <div class="winner-title">Penetapan {{ $winner['candidate']->hasVice() ? 'Pasangan Calon' : 'Kandidat' }} Peraih Suara Terbanyak</div>
             <div class="winner-name">
-                Paslon Nomor {{ $winner['candidate']->number }}: {{ $winner['candidate']->chairman_name }} &amp; {{ $winner['candidate']->vice_name }}
+                {{ $winner['candidate']->numberedLabel() }}: {{ $winner['candidate']->displayName() }}
                 — {{ number_format($winner['votes']) }} suara ({{ number_format($winner['percentage'], 2) }}%)
             </div>
         </div>

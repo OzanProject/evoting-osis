@@ -35,15 +35,19 @@
             </div>
         </div>
 
+        @php
+            $hasAnyVice = $candidates->contains(fn ($c) => $c->hasVice());
+        @endphp
+
         <div class="text-center mb-4 mb-md-5">
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill mb-2 fw-semibold">
                 <i class="bi bi-stars me-1"></i> {{ $election->title }}
             </span>
             <h1 class="h2 fw-bold mb-2" style="font-weight: 800; letter-spacing: -0.02em;">
-                Halo, {{ Str::before($voter->name, ' ') }}! Pilih Paslon Terbaik Pilihanmu
+                Halo, {{ Str::before($voter->name, ' ') }}! Pilih {{ $hasAnyVice ? 'Paslon' : 'Kandidat' }} Terbaik Pilihanmu
             </h1>
             <p class="text-secondary mb-0 mx-auto" style="max-width: 580px;">
-                Klik <strong>Visi &amp; Misi</strong> untuk mengenal program kerja setiap kandidat, lalu tekan tombol <strong>Pilih Paslon</strong> pada kandidat pilihanmu.
+                Klik <strong>Visi &amp; Misi</strong> untuk mengenal program kerja setiap kandidat, lalu tekan tombol <strong>Pilih</strong> pada kandidat pilihanmu.
             </p>
         </div>
 
@@ -74,20 +78,20 @@
                         <div class="position-relative" style="height: 275px; background: {{ $bgGrad }};">
                             <div class="position-absolute top-0 start-0 m-3" style="z-index: 2;">
                                 <span class="paslon-number-badge">
-                                    PASLON {{ str_pad((string) $candidate->number, 2, '0', STR_PAD_LEFT) }}
+                                    {{ $candidate->roleBadgeLabel() }} {{ str_pad((string) $candidate->number, 2, '0', STR_PAD_LEFT) }}
                                 </span>
                             </div>
 
                             @if ($candidate->photo_path)
                                 <img src="{{ Storage::url($candidate->photo_path) }}"
-                                     alt="Foto Paslon Nomor {{ $candidate->number }}"
+                                     alt="Foto {{ $candidate->numberedLabel() }}"
                                      class="w-100 h-100"
                                      style="object-fit: cover;">
                             @else
                                 <div class="w-100 h-100 d-flex flex-column justify-content-center align-items-center text-primary">
                                     <div class="bg-white bg-opacity-75 rounded-circle d-flex align-items-center justify-content-center shadow-sm mb-2"
                                          style="width: 108px; height: 108px;">
-                                        <i class="bi bi-people-fill" style="font-size: 3.4rem;"></i>
+                                        <i class="bi {{ $candidate->hasVice() ? 'bi-people-fill' : 'bi-person-fill' }}" style="font-size: 3.4rem;"></i>
                                     </div>
                                     <span class="badge bg-white text-dark rounded-pill px-3 py-1 shadow-sm fw-semibold">
                                         Kandidat Nomor {{ $candidate->number }}
@@ -101,12 +105,14 @@
                                 <span class="text-uppercase text-primary fw-bold" style="font-size: 0.72rem; letter-spacing: 0.08em;">
                                     Calon Ketua OSIS
                                 </span>
-                                <h2 class="h5 fw-bold mb-2" style="font-weight: 800;">{{ $candidate->chairman_name }}</h2>
+                                <h2 class="h5 fw-bold {{ $candidate->hasVice() ? 'mb-2' : 'mb-0' }}" style="font-weight: 800;">{{ $candidate->chairman_name }}</h2>
 
-                                <span class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem; letter-spacing: 0.08em;">
-                                    Calon Wakil Ketua OSIS
-                                </span>
-                                <div class="fw-semibold text-secondary">{{ $candidate->vice_name }}</div>
+                                @if ($candidate->hasVice())
+                                    <span class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem; letter-spacing: 0.08em;">
+                                        Calon Wakil Ketua OSIS
+                                    </span>
+                                    <div class="fw-semibold text-secondary">{{ $candidate->vice_name }}</div>
+                                @endif
                             </div>
 
                             <div class="bg-light rounded-3 p-3 mb-4 small text-secondary text-center" style="border: 1px solid #eef2f7;">
@@ -125,9 +131,9 @@
                                 <button type="button"
                                         class="btn btn-ev-gradient btn-lg rounded-3 fw-bold py-2 js-choose-btn"
                                         data-candidate-id="{{ $candidate->id }}"
-                                        data-candidate-number="{{ $candidate->number }}"
-                                        data-candidate-names="{{ $candidate->chairman_name }} &amp; {{ $candidate->vice_name }}">
-                                    <i class="bi bi-check2-circle me-1"></i> PILIH PASLON {{ $candidate->number }}
+                                        data-candidate-label="{{ $candidate->numberedLabel() }}"
+                                        data-candidate-names="{{ $candidate->displayName() }}">
+                                    <i class="bi bi-check2-circle me-1"></i> PILIH {{ $candidate->roleBadgeLabel() }} {{ $candidate->number }}
                                 </button>
                             </div>
                         </div>
@@ -141,9 +147,9 @@
                             <div class="modal-header text-white border-0 py-3 px-4"
                                  style="background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);">
                                 <div>
-                                    <span class="badge bg-white text-primary rounded-pill mb-1">PASLON NOMOR {{ $candidate->number }}</span>
+                                    <span class="badge bg-white text-primary rounded-pill mb-1">{{ strtoupper($candidate->numberedLabel()) }}</span>
                                     <h5 class="modal-title fw-bold mb-0">
-                                        {{ $candidate->chairman_name }} &amp; {{ $candidate->vice_name }}
+                                        {{ $candidate->displayName() }}
                                     </h5>
                                 </div>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
@@ -173,9 +179,9 @@
                                         class="btn btn-ev-gradient rounded-pill px-4 fw-bold js-choose-btn"
                                         data-bs-dismiss="modal"
                                         data-candidate-id="{{ $candidate->id }}"
-                                        data-candidate-number="{{ $candidate->number }}"
-                                        data-candidate-names="{{ $candidate->chairman_name }} &amp; {{ $candidate->vice_name }}">
-                                    <i class="bi bi-check2-circle me-1"></i> Pilih Paslon {{ $candidate->number }}
+                                        data-candidate-label="{{ $candidate->numberedLabel() }}"
+                                        data-candidate-names="{{ $candidate->displayName() }}">
+                                    <i class="bi bi-check2-circle me-1"></i> Pilih {{ $candidate->numberedLabel() }}
                                 </button>
                             </div>
                         </div>
@@ -236,11 +242,11 @@
             document.querySelectorAll('.js-choose-btn').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     const id = this.getAttribute('data-candidate-id');
-                    const num = this.getAttribute('data-candidate-number');
+                    const label = this.getAttribute('data-candidate-label') || 'Kandidat';
                     const names = this.getAttribute('data-candidate-names');
 
                     candidateInput.value = id;
-                    confirmText.textContent = 'Apakah Anda yakin memilih Paslon Nomor ' + num + '?';
+                    confirmText.textContent = 'Apakah Anda yakin memilih ' + label + '?';
                     confirmNames.textContent = names;
                     setTimeout(function () {
                         confirmModal.show();
